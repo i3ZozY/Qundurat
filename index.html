@@ -1287,7 +1287,7 @@ html.booting .bbus{display:flex;animation:arrive 1.7s cubic-bezier(.1,.7,.2,1) b
       <label class="f"><small>الراكب</small><input class="fi nm" id="fnm" maxlength="30" autocomplete="name" placeholder="أبو مستور"></label>
     </div>
     <div class="sep"></div>
-    <div class="fl-code"><small>رمز التذكرة</small><input class="fi cd" id="fcd" maxlength="20" autocomplete="off" placeholder="······"></div>
+    <div class="fl-code"><small>رمز التذكرة (لا تنسى هذا الرمز لتسجل به المرة القادمة)</small><input class="fi cd" id="fcd" maxlength="20" autocomplete="off" placeholder="······"></div>
     <div class="tk-foot"><div class="valid">ساري المفعول لا يتوقف أبداً</div><div class="bcode" aria-hidden="true"></div></div>
   </div></div></div>
   <p class="err" id="ferr" role="alert"></p>
@@ -1430,7 +1430,7 @@ html.booting .bbus{display:flex;animation:arrive 1.7s cubic-bezier(.1,.7,.2,1) b
   <h2>تعديل بيانات الطالب</h2>
   <label class="fld"><span>الاسم</span><input id="ename" maxlength="30"></label>
   <label class="fld"><span>البريد الإلكتروني</span><input id="eemail" type="email" dir="ltr"></label>
-  <label class="fld"><span>رقم الراكب (رقمان)</span><input id="eno" class="cd" inputmode="numeric" maxlength="2" dir="ltr"></label>
+  <label class="fld"><span>رقم الراكب</span><input id="eno" class="cd" inputmode="numeric" maxlength="2" dir="ltr"></label>
   <label class="fld"><span>رمز التذكرة</span><input id="ecode" class="cd" dir="ltr" maxlength="24"></label>
   <label class="fld"><span>موعد الاختبار</span><input id="eexam" type="datetime-local" dir="ltr"></label>
   <p class="err" id="emsg2" role="alert"></p><button class="pbtn" id="esave" type="button">حفظ التعديلات</button>
@@ -1918,7 +1918,11 @@ setInterval(function(){if(USER&&document.visibilityState==='visible'&&Date.now()
 function setVid(p,list,from){list.forEach(function(u,i){if(u)VID[p+((from||1)+i)]=u})}
 var EXAMS={};                                          /* اختبارات الكراش كورس: EXAMS['C1'] و EXAMS['C11'] و EXAMS['C21'] ... (رقم أول قسم في المجموعة) ، واختبارات أقسام إيهاب (اختبار لكل ١٠ أقسام): EXAMS['G1'] و EXAMS['G11'] و EXAMS['G21'] ... EXAMS['G311'] */
 var VID={};(function(){for(var k in MVID)VID[k]=MVID[k]})();                                            /* روابط المقاطع: VID['P1'] ما قبل التأسيس ، VID['L1'] المحاضرات ، VID['H1'] الواجبات ، VID['R5'] ... */
-var EGRP=[];(function(){for(var a=1;a<=312;a+=10)EGRP.push([a,Math.min(a+9,312)])})();   /* اختبارات إيهاب: ١-١٠ ... ٣١١-٣١٢ */
+var EGRP=[];(function(){
+  for(var a=1;a<=291;a+=10)EGRP.push([a,Math.min(a+9,312)]);
+  EGRP.push([302, 311]); 
+  EGRP.push([312, 312]); 
+})();   /* اختبارات إيهاب: ١-١٠ ... ٣١١-٣١٢ */
 var FREQ=[];(function(){for(var a=1;a<=141;a+=10)FREQ.push([a,a===141?149:a+9])})();   /* أقسام الكراش كورس: ١-١٠ ... ١٤١-١٤٩ */
 var PLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
 /* ===== مشغل الموقع الخاص ===== */
@@ -2362,9 +2366,14 @@ function page(s){var h=crumbHTML(s),i,k;
       +(one?'':'<div class="pn2">'+(s.i>0?'<button class="sbtn line" data-pn="-1">‹ السابق</button>':'<span></span>')+(s.i<its2.length-1?'<button class="sbtn" data-pn="1">التالي ›</button>':'<span></span>')+'</div>'
       +'<button class="sbtn line plt watch" data-pl="1">'+LISTI+'إظهار قائمة المقاطع</button>')+'</div>'
       +(one?'':'<aside class="plist" id="plist">'+plHTML(k,s.i)+'</aside>')+'</div>'}
-  else if(s.k==='tests'){
-    h+=chead('vi','اختبر نفسك بكل قسم','اضغط على المجموعة ليفتح اختبارها في صفحة جديدة.')+'<div class="rows">';
-    EGRP.forEach(function(r,ix){h+=hRow('data-ex="G'+r[0]+'"',ar(ix+1),'الأقسام من '+ar(r[0])+' إلى '+ar(r[1]),'','')});h+='</div>'}
+else if(s.k==='tests'){
+  h+=chead('vi','اختبر نفسك بكل قسم','اضغط على المجموعة ليفتح اختبارها في صفحة جديدة.')+'<div class="rows">';
+  EGRP.forEach(function(r,ix){
+    // إذا كان البداية نفس النهاية (مثل 312) يكتب "القسم ٣١٢"، وإلا يكتب "الأقسام من.. إلى.."
+    var label = (r[0] === r[1]) ? ('القسم ' + ar(r[0])) : ('الأقسام من ' + ar(r[0]) + ' إلى ' + ar(r[1]));
+    h+=hRow('data-ex="G'+r[0]+'"',ar(ix+1),label,'','');
+  });
+  h+='</div>'}
   else{
     h+=chead('vi','اختبر نفسك بأقسام الكراش كورس','اضغط على المجموعة ليفتح اختبارها في صفحة جديدة.')+'<div class="rows">';
     FREQ.forEach(function(r,ix){h+=hRow('data-ex="C'+r[0]+'"',ar(ix+1),'الأقسام من '+ar(r[0])+' إلى '+ar(r[1]),'','')});h+='</div>'}
