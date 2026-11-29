@@ -1,0 +1,10 @@
+# Render: static site with SPA fallback (fixes 404 on refresh for /courses/..., /quiz, ...)
+services:
+  - type: web
+    name: qundurat
+    runtime: static
+    staticPublishPath: .
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
