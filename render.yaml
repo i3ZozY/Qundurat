@@ -1,9 +1,40 @@
-# Render: static site with SPA fallback (fixes 404 on refresh for /courses/..., /quiz, ...)
+# Render: static site + security headers | موقع ثابت مع ترويسات الحماية
 services:
   - type: web
     name: qundurat
     runtime: static
     staticPublishPath: .
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: "nosniff"
+      - path: /*
+        name: X-Frame-Options
+        value: "DENY"
+      - path: /*
+        name: Content-Security-Policy
+        value: "frame-ancestors 'none'"
+      - path: /*
+        name: Referrer-Policy
+        value: "strict-origin-when-cross-origin"
+      - path: /*
+        name: Strict-Transport-Security
+        value: "max-age=31536000"
+      - path: /*
+        name: Permissions-Policy
+        value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: "same-origin-allow-popups"
+      - path: /sw.js
+        name: Cache-Control
+        value: no-cache
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache
+      - path: /
+        name: Cache-Control
+        value: no-cache
     routes:
       - type: rewrite
         source: /*
