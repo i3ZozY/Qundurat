@@ -4,7 +4,7 @@
 // EN:   offline shell, cached PDF library and fonts, and a 7-day cache for small course files so
 //        the Render server is woken less often. Saved lectures live in their own cache.
 'use strict';
-const SHELL = 'qd-shell-v3';
+const SHELL = 'qd-shell-v4';
 const CDN = 'qd-cdn-v1';
 const FILES = 'qd-files-v1';
 const KEEP = [SHELL, CDN, FILES, 'qd-lectures-v1'];
